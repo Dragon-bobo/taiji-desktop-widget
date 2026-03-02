@@ -1,0 +1,36 @@
+{
+  "reminders": [],
+  "settings": {
+    "opacity": 0.8,
+    "size": 151,
+    "rotation_speed": 2.22,
+    "effect_type": "frost",
+    "performance_mode": "normal",
+    "base_fps": 60,
+    "energy_save_fps": 30,
+    "cpu_threshold": 70,
+    "sleep_timeout": 300,
+    "autostart_enabled": true,
+    "panel_hover_effect": true,
+    "panel_hover_delay": 2500,
+    "always_on_top": true,
+    "auto_clean_memory": true,
+    "memory_clean_interval": 30,
+    "autosave_frequency": 0,
+    "autosave_time": "23:00"
+  },
+  "health_params": {
+    "hourly_enabled": true,
+    "hourly_sound": true,
+    "hourly_clock_enabled": true,
+    "hourly_clock_color": "#2196F3",
+    "hourly_clock_size": 48,
+    "eyenurse_enabled": true,
+    "eyenurse_interval": 25,
+    "eyenurse_break_minutes": 3
+  },
+  "countdown_events": [],
+  "autostart_enabled": true,
+  "ai_companion_enabled": true,
+  "ai_play_mode": "sequential"
+}

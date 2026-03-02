@@ -1,35 +1,35 @@
-# 导入ctypes库，用于调用Windows API
+# Import ctypes library for calling Windows API
 import ctypes
-# 导入json库，用于JSON数据处理
+# Import json library for JSON data processing
 import json
-# 导入math库，用于数学计算
+# Import math library for mathematical calculations
 import math
-# 导入os库，用于操作系统相关操作
+# Import os library for operating system related operations
 import os
-# 导入platform库，用于获取系统平台信息
+# Import platform library for getting system platform information
 import platform
-# 导入psutil库，用于系统监控
+# Import psutil library for system monitoring
 import psutil
-# 导入random库，用于随机数生成
+# Import random library for random number generation
 import random
-# 导入sqlite3库，用于数据库操作
+# Import sqlite3 library for database operations
 import sqlite3
-# 导入subprocess库，用于子进程管理
+# Import subprocess library for subprocess management
 import subprocess
-# 导入sys库，用于系统相关操作
+# Import sys library for system related operations
 import sys
-# 导入time库，用于时间处理
+# Import time library for time processing
 import time
-# 导入winreg库，用于Windows注册表操作
+# Import winreg library for Windows registry operations
 import winreg
 
-# 从PyQt5.QtCore导入核心类
+# Import core classes from PyQt5.QtCore
 from PyQt5.QtCore import (QPoint, QPropertyAnimation, QEasingCurve, pyqtProperty, 
                          QSize, Qt, QTimer, QMimeData, QDate, QTime)
-# 从PyQt5.QtGui导入图形界面类
+# Import GUI classes from PyQt5.QtGui
 from PyQt5.QtGui import (QBrush, QColor, QIcon, QPainter, QPen, 
                          QPixmap, QPolygonF, QDrag)
-# 从PyQt5.QtWidgets导入窗口控件类
+# Import window widget classes from PyQt5.QtWidgets
 from PyQt5.QtWidgets import (QAction, QApplication, QCalendarWidget, QCheckBox, QComboBox, 
                               QDialog, QFileDialog, QGroupBox, QHBoxLayout, QLabel, QLineEdit, 
                               QMenu, QMessageBox, QPushButton, QScrollArea, QSlider, QSpinBox, 
@@ -37,228 +37,228 @@ from PyQt5.QtWidgets import (QAction, QApplication, QCalendarWidget, QCheckBox, 
                               QWidget, QGridLayout, QMainWindow, QInputDialog, QDateEdit, QTimeEdit, QColorDialog)
 
 
-# 定义可拖拽标签类，继承自QLabel
+# Define draggable label class, inheriting from QLabel
 class DraggableLabel(QLabel):
-    # 初始化方法
+    # Initialization method
     def __init__(self, parent=None):
-        # 调用父类初始化方法
+        # Call parent class initialization method
         super().__init__(parent)
-        # 保存父窗口引用
+        # Save parent window reference
         self.parent_window = parent
     
-    # 拖拽进入事件处理
+    # Drag enter event handling
     def dragEnterEvent(self, event):
-        # 检查拖拽数据是否包含URL
+        # Check if drag data contains URLs
         if event.mimeData().hasUrls():
-            # 接受拖拽操作
+            # Accept drag operation
             event.acceptProposedAction()
         else:
-            # 忽略拖拽操作
+            # Ignore drag operation
             event.ignore()
     
-    # 拖拽移动事件处理
+    # Drag move event handling
     def dragMoveEvent(self, event):
-        # 检查拖拽数据是否包含URL
+        # Check if drag data contains URLs
         if event.mimeData().hasUrls():
-            # 接受拖拽操作
+            # Accept drag operation
             event.acceptProposedAction()
         else:
-            # 忽略拖拽操作
+            # Ignore drag operation
             event.ignore()
     
-    # 拖拽放下事件处理
+    # Drag drop event handling
     def dropEvent(self, event):
-        # 检查拖拽数据是否包含URL
+        # Check if drag data contains URLs
         if event.mimeData().hasUrls():
-            # 获取所有URL
+            # Get all URLs
             urls = event.mimeData().urls()
-            # 遍历每个URL
+            # Iterate through each URL
             for url in urls:
-                # 检查是否为本地文件
+                # Check if it's a local file
                 if url.isLocalFile():
-                    # 转换为本地文件路径
+                    # Convert to local file path
                     file_path = url.toLocalFile()
-                    # 调用父窗口的文件处理方法
+                    # Call parent window's file processing method
                     self.parent_window.process_file_drop(file_path)
-        # 接受拖拽操作
+        # Accept drag operation
         event.acceptProposedAction()
 
 
-# 定义快速启动按钮类，继承自QPushButton
+# Define quick launch button class, inheriting from QPushButton
 class QuickLaunchButton(QPushButton):
-    # 初始化方法
+    # Initialization method
     def __init__(self, name, path, parent=None):
-        # 调用父类初始化方法
+        # Call parent class initialization method
         super().__init__(parent)
-        # 保存应用程序路径
+        # Save application path
         self.app_path = path
-        # 保存父控件引用
+        # Save parent widget reference
         self.parent_widget = parent
-        # 设置自定义右键菜单策略
+        # Set custom context menu policy
         self.setContextMenuPolicy(Qt.CustomContextMenu)
-        # 连接右键菜单请求信号
+        # Connect context menu request signal
         self.customContextMenuRequested.connect(self.show_context_menu)
         
-        # 设置显示名称
+        # Set display name
         display_name = name
-        # 如果名称超过8个字符，截断并添加省略号
+        # If name exceeds 8 characters, truncate and add ellipsis
         if len(display_name) > 8:
             display_name = display_name[:8] + "..."
         
-        # 设置按钮文本
+        # Set button text
         self.setText(display_name)
         self.full_name = name
         
-        # 设置按钮样式
+        # Set button style
         self.setStyleSheet("""
             QPushButton {
-                background-color: #4CAF50;  /* 背景色：绿色 */
-                color: white;               /* 文字颜色：白色 */
-                border: none;               /* 无边框 */
-                padding: 6px;              /* 内边距 */
-                border-radius: 2px;         /* 圆角 */
-                font-weight: bold;          /* 字体加粗 */
-                font-size: 13px;            /* 字体大小 */
-                min-width: 59px;           /* 最小宽度 */
-                max-width: 59px;           /* 最大宽度 */
-                min-height: 35px;          /* 最小高度 */
+                background-color: #4CAF50;  /* Background color: Green */
+                color: white;               /* Text color: White */
+                border: none;               /* No border */
+                padding: 6px;              /* Padding */
+                border-radius: 2px;         /* Border radius */
+                font-weight: bold;          /* Bold font */
+                font-size: 13px;            /* Font size */
+                min-width: 59px;           /* Minimum width */
+                max-width: 59px;           /* Maximum width */
+                min-height: 35px;          /* Minimum height */
             }
             QPushButton:hover {
-                background-color: #45a049;  /* 鼠标悬停背景色 */
+                background-color: #45a049;  /* Mouse hover background color */
             }
             QPushButton:pressed {
-                background-color: #3d8b40;  /* 鼠标按下背景色 */
+                background-color: #3d8b40;  /* Mouse pressed background color */
             }
         """)
     
-    # 显示右键菜单方法
+    # Show context menu method
     def show_context_menu(self, position):
-        # 创建菜单对象
+        # Create menu object
         menu = QMenu(self)
         
-        # 创建重命名菜单项
-        rename_action = QAction("重命名", self)
-        # 连接重命名信号
+        # Create rename menu item
+        rename_action = QAction("Rename", self)
+        # Connect rename signal
         rename_action.triggered.connect(self.rename_app)
-        # 添加到菜单
+        # Add to menu
         menu.addAction(rename_action)
         
-        # 创建删除菜单项
-        delete_action = QAction("删除", self)
-        # 连接删除信号
+        # Create delete menu item
+        delete_action = QAction("Delete", self)
+        # Connect delete signal
         delete_action.triggered.connect(self.delete_app)
-        # 添加到菜单
+        # Add to menu
         menu.addAction(delete_action)
         
-        # 在指定位置显示菜单
+        # Show menu at specified position
         menu.exec_(self.mapToGlobal(position))
     
-    # 重命名应用程序方法
+    # Rename application method
     def rename_app(self):
-        # 弹出输入对话框，获取新名称
-        new_name, ok = QInputDialog.getText(self, "重命名", "请输入新的名称:", text=self.full_name)
-        # 如果用户确认输入且名称不为空
+        # Pop up input dialog to get new name
+        new_name, ok = QInputDialog.getText(self, "Rename", "Please enter new name:", text=self.full_name)
+        # If user confirms input and name is not empty
         if ok and new_name:
-            # 保存完整名称
+            # Save full name
             self.full_name = new_name
-            # 更新显示名称
+            # Update display name
             display_name = new_name
-            # 如果名称超过8个字符，截断并添加省略号
+            # If name exceeds 8 characters, truncate and add ellipsis
             if len(display_name) > 8:
                 display_name = display_name[:8] + "..."
-            # 更新按钮文本
+            # Update button text
             self.setText(display_name)
-            # 遍历快速启动应用列表
+            # Iterate through quick launch apps list
             for app in self.parent_widget.quick_launch_apps:
-                # 找到对应的应用
+                # Find corresponding app
                 if app['path'] == self.app_path:
-                    # 更新应用名称
+                    # Update app name
                     app['name'] = new_name
                     break
-            # 保存快速启动应用列表
+            # Save quick launch apps list
             self.parent_widget.save_quick_launch_apps()
     
-    # 删除应用程序方法
+    # Delete application method
     def delete_app(self):
-        # 弹出确认对话框
-        reply = QMessageBox.question(self, "确认删除", 
-                                    f"确定要删除 '{self.full_name}' 吗?", 
+        # Pop up confirmation dialog
+        reply = QMessageBox.question(self, "Confirm Delete", 
+                                    f"Are you sure you want to delete '{self.full_name}'?", 
                                     QMessageBox.Yes | QMessageBox.No)
-        # 如果用户确认删除
+        # If user confirms deletion
         if reply == QMessageBox.Yes:
-            # 调用父控件的删除方法
+            # Call parent widget's delete method
             self.parent_widget.remove_app(self)
 
 
-# 定义眼睛护士窗口类，继承自QWidget
+# Define eye nurse window class, inheriting from QWidget
 class EyeNurseWindow(QWidget):
-    # 初始化方法
+    # Initialization method
     def __init__(self, image_path, break_minutes, parent=None, on_break_end=None):
-        # 调用父类初始化方法
+        # Call parent class initialization method
         super().__init__(parent)
-        # 设置窗口标志：置顶、无边框、工具窗口
+        # Set window flags: always on top, frameless, tool window
         self.setWindowFlags(Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint | Qt.Tool)
-        # 设置窗口属性：透明背景
+        # Set window attribute: transparent background
         self.setAttribute(Qt.WA_TranslucentBackground)
-        # 保存休息时长（分钟）
+        # Save break duration (minutes)
         self.break_minutes = break_minutes
-        # 计算剩余秒数
+        # Calculate remaining seconds
         self.remaining_seconds = break_minutes * 60
-        # 保存休息结束回调函数
+        # Save break end callback function
         self.on_break_end = on_break_end
-        # 创建定时器
+        # Create timer
         self.timer = QTimer()
-        # 连接定时器超时信号到更新倒计时方法
+        # Connect timer timeout signal to update countdown method
         self.timer.timeout.connect(self.update_countdown)
         
-        # 获取屏幕尺寸
+        # Get screen size
         screen_size = QApplication.desktop().screenGeometry().size()
         
-        # 创建垂直布局
+        # Create vertical layout
         layout = QVBoxLayout()
-        # 设置布局边距为0
+        # Set layout margins to 0
         layout.setContentsMargins(0, 0, 0, 0)
-        # 设置布局间距为0
+        # Set layout spacing to 0
         layout.setSpacing(0)
         
-        # 创建图片标签
+        # Create image label
         self.image_label = QLabel()
-        # 检查图片文件是否存在
+        # Check if image file exists
         if os.path.exists(image_path):
-            # 加载图片
+            # Load image
             pixmap = QPixmap(image_path)
-            # 缩放图片以适应屏幕大小
+            # Scale image to fit screen size
             self.image_label.setPixmap(pixmap.scaled(screen_size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation))
-        # 设置图片对齐方式为居中
+        # Set image alignment to center
         self.image_label.setAlignment(Qt.AlignCenter)
-        # 设置图片标签位置和大小
+        # Set image label position and size
         self.image_label.setGeometry(0, 0, screen_size.width(), screen_size.height())
-        # 将图片标签置于底层
+        # Bring image label to bottom
         self.image_label.lower()
         
-        # 创建倒计时标签
+        # Create countdown label
         self.countdown_label = QLabel()
-        # 设置倒计时标签对齐方式为居中
+        # Set countdown label alignment to center
         self.countdown_label.setAlignment(Qt.AlignCenter)
-        # 设置倒计时标签样式
+        # Set countdown label style
         self.countdown_label.setStyleSheet("""
             QLabel {
-                font-size: 40px;              /* 字体大小 */
-                font-weight: bold;              /* 字体加粗 */
-                color: #FF5722;               /* 文字颜色：橙红色 */
-                background-color: rgba(255, 255, 255, 0.9);  /* 背景色：半透明白色 */
-                border: 3px solid #FF5722;     /* 边框：橙红色 */
-                border-radius: 12px;            /* 圆角 */
-                padding: 20px 70px;            /* 内边距 */
+                font-size: 40px;              /* Font size */
+                font-weight: bold;              /* Bold font */
+                color: #FF5722;               /* Text color: Orange-red */
+                background-color: rgba(255, 255, 255, 0.9);  /* Background color: Semi-transparent white */
+                border: 3px solid #FF5722;     /* Border: Orange-red */
+                border-radius: 12px;            /* Border radius */
+                padding: 20px 70px;            /* Padding */
             }
         """)
-        # 设置倒计时文本
+        # Set countdown text
         self.countdown_label.setText(f"{self.break_minutes}:00")
-        # 将倒计时标签置于顶层
+        # Bring countdown label to top
         self.countdown_label.raise_()
         
-        # 创建提前结束按钮
-        self.end_button = QPushButton("提前结束")
+        # Create end break button
+        self.end_button = QPushButton("End Break Early")
         self.end_button.setFixedSize(100, 35)
         self.end_button.setStyleSheet("""
             QPushButton {
@@ -563,7 +563,7 @@ class MessagePopupWindow(QWidget):
     def contextMenuEvent(self, event):
         menu = QMenu(self)
         
-        close_action = QAction("关闭", self)
+        close_action = QAction("Close", self)
         close_action.triggered.connect(self.close)
         menu.addAction(close_action)
         
@@ -576,7 +576,7 @@ class ViewNoteDetailDialog(QDialog):
         self.parent = parent
         self.note_data = note_data
         self.note_index = note_index
-        self.setWindowTitle("查看记录详情")
+        self.setWindowTitle("View Note Details")
         self.setWindowFlags(Qt.Window | Qt.WindowStaysOnTopHint)
         self.setMinimumSize(500, 400)
         
@@ -584,13 +584,13 @@ class ViewNoteDetailDialog(QDialog):
         layout.setSpacing(10)
         layout.setContentsMargins(15, 15, 15, 15)
         
-        # 显示创建时间
-        time_label = QLabel(f"创建时间: {note_data.get('created_time', '')}")
+        # Display creation time
+        time_label = QLabel(f"Creation Time: {note_data.get('created_time', '')}")
         time_label.setStyleSheet("color: #666; font-size: 13px; font-weight: bold;")
         layout.addWidget(time_label)
         
-        # 内容编辑区
-        layout.addWidget(QLabel("记录内容:"))
+        # Content editing area
+        layout.addWidget(QLabel("Note Content:"))
         
         self.content_edit = QTextEdit()
         self.content_edit.setPlainText(note_data.get('content', ''))
@@ -606,11 +606,11 @@ class ViewNoteDetailDialog(QDialog):
         """)
         layout.addWidget(self.content_edit)
         
-        # 按钮区域
+        # Button area
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
         
-        save_btn = QPushButton("保存修改")
+        save_btn = QPushButton("Save Changes")
         save_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -628,7 +628,7 @@ class ViewNoteDetailDialog(QDialog):
         save_btn.clicked.connect(self.save_changes)
         buttons_layout.addWidget(save_btn)
         
-        close_btn = QPushButton("关闭")
+        close_btn = QPushButton("Close")
         close_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9E9E9E;
@@ -656,12 +656,12 @@ class ViewNoteDetailDialog(QDialog):
             self.parent.save_notes()
             
             log_time = time.strftime("%Y-%m-%d %H:%M:%S")
-            log_entry = f"[{log_time}] 记录: 修改随手记录 - {new_content[:20]}..."
+            log_entry = f"[{log_time}] Note: Modified quick note - {new_content[:20]}..."
             self.parent.notes_logs.append(log_entry)
             self.parent.update_notes_logs_display()
             
             self.parent.refresh_notes_list(None)
-            self.parent.tray_icon.showMessage("成功", "记录已更新", QSystemTrayIcon.Information, 2000)
+            self.parent.tray_icon.showMessage("Success", "Note updated", QSystemTrayIcon.Information, 2000)
             self.accept()
 
 
@@ -669,7 +669,7 @@ class NotesPopupWindow(QWidget):
     def __init__(self, parent_window):
         super().__init__(parent_window)
         self.parent_window = parent_window
-        self.setWindowTitle("随手记录弹窗")
+        self.setWindowTitle("Quick Notes Popup")
         self.setWindowFlags(Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setMinimumSize(280, 210)
@@ -684,7 +684,7 @@ class NotesPopupWindow(QWidget):
         layout.setContentsMargins(7, 7, 7, 7)
         
         self.text_edit = QTextEdit()
-        self.text_edit.setPlaceholderText("在这里输入你的想法...")
+        self.text_edit.setPlaceholderText("Enter your thoughts here...")
         self.text_edit.setStyleSheet("""
             QTextEdit {
                 background-color: white;
@@ -701,7 +701,7 @@ class NotesPopupWindow(QWidget):
         
         buttons_layout = QHBoxLayout()
         
-        save_btn = QPushButton("保存")
+        save_btn = QPushButton("Save")
         save_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -719,7 +719,7 @@ class NotesPopupWindow(QWidget):
         save_btn.clicked.connect(self.save_current_note)
         buttons_layout.addWidget(save_btn)
         
-        close_btn = QPushButton("关闭")
+        close_btn = QPushButton("Close")
         close_btn.setStyleSheet("""
             QPushButton {
                 background-color: #f44336;
@@ -858,16 +858,16 @@ class NotesPopupWindow(QWidget):
             self.parent_window.save_notes()
             self.parent_window.refresh_notes_list(None)
             self.text_edit.clear()
-            self.parent_window.tray_icon.showMessage("成功", "记录已保存", QSystemTrayIcon.Information, 2000)
+            self.parent_window.tray_icon.showMessage("Success", "Note saved", QSystemTrayIcon.Information, 2000)
         else:
-            self.parent_window.tray_icon.showMessage("提示", "内容不能为空", QSystemTrayIcon.Warning, 2000)
+            self.parent_window.tray_icon.showMessage("Tip", "Content cannot be empty", QSystemTrayIcon.Warning, 2000)
     
     def closeEvent(self, event):
         content = self.text_edit.toPlainText().strip()
         if content:
             reply = QMessageBox.question(
-                self, "保存提示",
-                "当前内容尚未保存，是否保存？",
+                self, "Save Prompt",
+                "The current content has not been saved. Do you want to save it?",
                 QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel
             )
             if reply == QMessageBox.Yes:
@@ -885,7 +885,7 @@ class RemindersPopupWindow(QWidget):
     def __init__(self, parent_window):
         super().__init__(parent_window)
         self.parent_window = parent_window
-        self.setWindowTitle("定时提醒弹窗")
+        self.setWindowTitle("Timed Reminders Popup")
         self.setWindowFlags(Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setMinimumSize(280, 210)
@@ -919,7 +919,7 @@ class RemindersPopupWindow(QWidget):
         
         buttons_layout = QHBoxLayout()
         
-        back_btn = QPushButton("回设置页")
+        back_btn = QPushButton("Back to Settings")
         back_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9E9E9E;
@@ -936,7 +936,7 @@ class RemindersPopupWindow(QWidget):
         back_btn.clicked.connect(self.go_to_settings)
         buttons_layout.addWidget(back_btn)
         
-        close_btn = QPushButton("关闭")
+        close_btn = QPushButton("Close")
         close_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9E9E9E;
@@ -1071,7 +1071,7 @@ class RemindersPopupWindow(QWidget):
                 widget.deleteLater()
         
         if not self.parent_window.reminders:
-            no_data_label = QLabel("暂无定时提醒")
+            no_data_label = QLabel("No timed reminders")
             no_data_label.setStyleSheet("color: #999; font-size: 13px; padding: 14px;")
             no_data_label.setAlignment(Qt.AlignCenter)
             self.container_layout.addWidget(no_data_label)
@@ -1080,11 +1080,11 @@ class RemindersPopupWindow(QWidget):
                 reminder_widget = QWidget()
                 reminder_layout = QVBoxLayout()
                 
-                content_label = QLabel(f"提醒内容: {reminder.get('content', '')}")
+                content_label = QLabel(f"Reminder Content: {reminder.get('content', '')}")
                 content_label.setStyleSheet("color: #333; font-size: 13px; font-weight: bold;")
                 reminder_layout.addWidget(content_label)
                 
-                interval_label = QLabel(f"提醒间隔: {reminder.get('interval_minutes', 60)} 分钟")
+                interval_label = QLabel(f"Reminder Interval: {reminder.get('interval_minutes', 60)} minutes")
                 interval_label.setStyleSheet("color: #666; font-size: 12px;")
                 reminder_layout.addWidget(interval_label)
                 
@@ -1105,7 +1105,7 @@ class TodoPopupWindow(QWidget):
     def __init__(self, parent_window):
         super().__init__(parent_window)
         self.parent_window = parent_window
-        self.setWindowTitle("待办清单弹窗")
+        self.setWindowTitle("Todo List Popup")
         self.setWindowFlags(Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setMinimumSize(280, 210)
@@ -1139,7 +1139,7 @@ class TodoPopupWindow(QWidget):
         
         buttons_layout = QHBoxLayout()
         
-        back_btn = QPushButton("回设置页")
+        back_btn = QPushButton("Back to Settings")
         back_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9E9E9E;
@@ -1156,7 +1156,7 @@ class TodoPopupWindow(QWidget):
         back_btn.clicked.connect(self.go_to_settings)
         buttons_layout.addWidget(back_btn)
         
-        close_btn = QPushButton("关闭")
+        close_btn = QPushButton("Close")
         close_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9E9E9E;
@@ -1336,7 +1336,7 @@ class TodoPopupWindow(QWidget):
                 self.container_layout.addWidget(separator)
         
         if not has_items:
-            no_data_label = QLabel("暂无待办事项")
+            no_data_label = QLabel("No todo items")
             no_data_label.setStyleSheet("color: #999; font-size: 13px; padding: 14px;")
             no_data_label.setAlignment(Qt.AlignCenter)
             self.container_layout.addWidget(no_data_label)
@@ -1346,21 +1346,21 @@ class TodoPopupWindow(QWidget):
         self.refresh_content()
 
 
-# 定义太极桌面灵宠主窗口类，继承自QMainWindow
+# Define Tai Chi Desktop Assistant main window class, inheriting from QMainWindow
 class TaijiDesktopPet(QMainWindow):
-    # 定义特效类型字典
+    # Define effect types dictionary
     EFFECT_TYPES = {
-        "金色光环": "gold",
-        "彩色波纹": "colorful",
-        "星光闪烁": "star",
-        "粒子爆炸": "particle",
-        "火焰喷射": "fire",
-        "冰霜扩散": "frost",
-        "雷电闪烁": "lightning",
-        "爱心绽放": "heart"
+        "Golden Aura": "gold",
+        "Colorful Ripple": "colorful",
+        "Starlight Sparkle": "star",
+        "Particle Explosion": "particle",
+        "Fire Jet": "fire",
+        "Frost Diffusion": "frost",
+        "Lightning Flash": "lightning",
+        "Heart Bloom": "heart"
     }
     
-    # 定义默认性能参数
+    # Define default performance parameters
     DEFAULT_PERFORMANCE_PARAMS = {
         'base_fps': 60,
         'energy_save_fps': 30,
@@ -1368,13 +1368,13 @@ class TaijiDesktopPet(QMainWindow):
         'sleep_timeout': 300
     }
     
-    # 定义默认回收站参数
+    # Define default recycle bin parameters
     DEFAULT_RECYCLE_PARAMS = {
         'auto_clean_enabled': False,
         'clean_interval': 5
     }
     
-    # 定义默认电源参数
+    # Define default power parameters
     DEFAULT_POWER_PARAMS = {
         'display_off_enabled': False,
         'display_off_minutes': 5,
@@ -1385,7 +1385,7 @@ class TaijiDesktopPet(QMainWindow):
         'shutdown_minutes': 10
     }
     
-    # 定义默认健康参数
+    # Define default health parameters
     DEFAULT_HEALTH_PARAMS = {
         'hourly_enabled': False,
         'hourly_sound': True,
@@ -1397,7 +1397,7 @@ class TaijiDesktopPet(QMainWindow):
         'eyenurse_break_minutes': 3
     }
     
-    # 定义默认番茄钟参数
+    # Define default pomodoro parameters
     DEFAULT_POMODORO_PARAMS = {
         'work_minutes': 25,
         'break_minutes': 5,
@@ -1405,7 +1405,7 @@ class TaijiDesktopPet(QMainWindow):
         'sessions_before_long_break': 4
     }
     
-    # 定义默认配置
+    # Define default configuration
     DEFAULT_CONFIG = {
         'reminders': [],
         'settings': {
@@ -1441,41 +1441,41 @@ class TaijiDesktopPet(QMainWindow):
         'ai_play_mode': 'sequential'
     }
     
-    # 静态方法：记录错误日志
+    # Static method: Log error
     @staticmethod
     def log_error(message, error=None):
-        # 构造错误消息
+        # Construct error message
         error_msg = f"{message}"
-        # 如果有错误对象，追加错误信息
+        # If there is an error object, append error information
         if error:
             error_msg += f": {error}"
-        # 打印错误消息
+        # Print error message
         print(error_msg)
-        # 返回错误消息
+        # Return error message
         return error_msg
     
-    # 在编辑器中打开文件方法
+    # Method to open file in editor
     def open_file_in_editor(self, file_path):
         try:
-            # 检查文件是否存在
+            # Check if file exists
             if not os.path.exists(file_path):
-                # 如果不存在，创建空文件
+                # If not exists, create empty file
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write("")
             
-            # 根据操作系统打开文件
+            # Open file according to operating system
             if platform.system() == 'Windows':
-                # Windows系统：使用os.startfile
+                # Windows system: use os.startfile
                 os.startfile(file_path)
             else:
-                # 其他系统：使用subprocess
+                # Other systems: use subprocess
                 import subprocess
                 subprocess.Popen(['xdg-open', file_path])
         except Exception as e:
-            # 记录错误
-            self.log_error("打开文件失败", e)
-            # 显示错误提示
-            self.tray_icon.showMessage("错误", f"无法打开文件: {e}", QSystemTrayIcon.Warning, 5000)
+            # Log error
+            self.log_error("Failed to open file", e)
+            # Show error message
+            self.tray_icon.showMessage("Error", f"Cannot open file: {e}", QSystemTrayIcon.Warning, 5000)
     
     def __init__(self):
         super().__init__()
@@ -1497,14 +1497,14 @@ class TaijiDesktopPet(QMainWindow):
         self.click_effect_timer.timeout.connect(self.hide_click_effect)
         
         self.effect_types = {
-            "金色光环": "gold",
-            "彩色波纹": "colorful",
-            "星光闪烁": "star",
-            "粒子爆炸": "particle",
-            "火焰喷射": "fire",
-            "冰霜扩散": "frost",
-            "雷电闪烁": "lightning",
-            "爱心绽放": "heart"
+            "Golden Aura": "gold",
+            "Colorful Ripple": "colorful",
+            "Starlight Sparkle": "star",
+            "Particle Explosion": "particle",
+            "Fire Jet": "fire",
+            "Frost Diffusion": "frost",
+            "Lightning Flash": "lightning",
+            "Heart Bloom": "heart"
         }        
         self.current_effect = 'gold'
         self.effects_enabled = True
@@ -1578,14 +1578,14 @@ class TaijiDesktopPet(QMainWindow):
         self.pomodoro_params = self.DEFAULT_POMODORO_PARAMS.copy()
         self.pomodoro_timer = QTimer()
         
-        # 定期保存记录相关
+        # Auto-save records related
         self.autosave_params = {
-            'frequency': 0,  # 0: 不自动保存, 1: 每日, 2: 每周, 3: 每月
-            'time': '23:00'  # 保存时间
+            'frequency': 0,  # 0: No auto-save, 1: Daily, 2: Weekly, 3: Monthly
+            'time': '23:00'  # Save time
         }
         self.autosave_timer = QTimer()
         self.autosave_timer.timeout.connect(self.check_autosave)
-        self.autosave_timer.start(60000)  # 每分钟检查一次
+        self.autosave_timer.start(60000)  # Check every minute
         
 
         self.pomodoro_timer.timeout.connect(self.update_pomodoro_timer)
@@ -1656,10 +1656,10 @@ class TaijiDesktopPet(QMainWindow):
         else:
             application_path = os.path.dirname(os.path.abspath(__file__))
         
-        # 优先使用ico文件作为窗口图标
+        # Priority use ico file as window icon
         icon_path = os.path.join(application_path, "taiji.ico")
         if not os.path.exists(icon_path):
-            # 如果ico文件不存在，使用png文件
+            # If ico file does not exist, use png file
             icon_path = os.path.join(application_path, "taiji.png")
         if os.path.exists(icon_path):
             self.setWindowIcon(QIcon(icon_path))
@@ -1692,7 +1692,7 @@ class TaijiDesktopPet(QMainWindow):
                 with open(config_file, 'r', encoding='utf-8') as f:
                     self.notes = json.load(f)
             except Exception as e:
-                print(f"加载随手记录失败: {e}")
+                print(f"Failed to load quick notes: {e}")
                 self.notes = []
         else:
             self.notes = []
@@ -1703,7 +1703,7 @@ class TaijiDesktopPet(QMainWindow):
                 with open(logs_file, 'r', encoding='utf-8') as f:
                     self.notes_logs = json.load(f)
             except Exception as e:
-                print(f"加载随手记录日志失败: {e}")
+                print(f"Failed to load quick notes log: {e}")
                 self.notes_logs = []
         else:
             self.notes_logs = []
@@ -1715,7 +1715,7 @@ class TaijiDesktopPet(QMainWindow):
         for note in self.notes:
             note_date = note.get('created_time', '').split(' ')[0]
             if note_date != today:
-                log_entry = f"[{note.get('created_time', '')}] 记录: {note.get('content', '')[:30]}..."
+                log_entry = f"[{note.get('created_time', '')}] Record: {note.get('content', '')[:30]}..."
                 if log_entry not in self.notes_logs:
                     self.notes_logs.append(log_entry)
         
@@ -1729,14 +1729,14 @@ class TaijiDesktopPet(QMainWindow):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(self.notes, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"保存随手记录失败: {e}")
+            print(f"Failed to save quick notes: {e}")
         
         logs_file = os.path.join(self.data_dir, "notes_logs.json")
         try:
             with open(logs_file, 'w', encoding='utf-8') as f:
                 json.dump(self.notes_logs, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"保存随手记录日志失败: {e}")
+            print(f"Failed to save quick notes log: {e}")
     
     def save_reminders(self):
         self.db_cursor.execute('DELETE FROM reminders')
@@ -1756,7 +1756,7 @@ class TaijiDesktopPet(QMainWindow):
                     loaded_config = json.load(f)
                     default_config.update(loaded_config)
             except Exception as e:
-                self.log_error("读取配置文件失败", e)
+                self.log_error("Failed to read config file", e)
         
         return default_config
     
@@ -1766,7 +1766,7 @@ class TaijiDesktopPet(QMainWindow):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            self.log_error("保存配置文件失败", e)
+            self.log_error("Failed to save config file", e)
     
     def load_settings_from_config(self):
         config = self.load_config()
@@ -1836,7 +1836,7 @@ class TaijiDesktopPet(QMainWindow):
             if hasattr(self, 'memory_interval_spinbox'):
                 self.memory_interval_spinbox.setValue(self.memory_clean_interval)
         
-        # 加载定期保存设置
+        # Load auto-save settings
         if 'autosave_frequency' in settings:
             self.autosave_params['frequency'] = settings['autosave_frequency']
             if hasattr(self, 'autosave_frequency_combo'):
@@ -1862,11 +1862,11 @@ class TaijiDesktopPet(QMainWindow):
             if self.health_params.get('hourly_clock_enabled', False):
                 if self.hourly_clock_window is None:
                     self.hourly_clock_window = HourlyClockWindow(self, self.health_params.get('hourly_clock_color', '#2196F3'), self.health_params.get('hourly_clock_size', 48))
-                    # 设置时钟位置在显示器右上角附近
+                    # Set clock position near the top-right corner of the display
                     screen = QApplication.desktop().screenGeometry()
                     clock_width = 200
                     clock_height = 100
-                    offset_cm = 50  # 偏移量，使时钟更靠近右上角
+                    offset_cm = 50  # Offset to make clock closer to top-right corner
                     self.hourly_clock_window.setGeometry(screen.width() - clock_width - offset_cm, 
                                                          offset_cm, 
                                                          clock_width, clock_height)
@@ -1941,10 +1941,10 @@ class TaijiDesktopPet(QMainWindow):
         content = reminder['content'].strip()
         
         if not content:
-            print(f"提醒内容为空，跳过显示")
-            self.tray_icon.showMessage("定时提醒", "（空提醒）", QSystemTrayIcon.Information, 10000)
+            print(f"Reminder content is empty, skipping display")
+            self.tray_icon.showMessage("Timed Reminder", "(Empty reminder)", QSystemTrayIcon.Information, 10000)
         else:
-            self.tray_icon.showMessage("定时提醒", content, QSystemTrayIcon.Information, 10000)
+            self.tray_icon.showMessage("Timed Reminder", content, QSystemTrayIcon.Information, 10000)
         
         chars_per_label = max(1, len(content) // self.reminder_label_count)
         
@@ -1971,7 +1971,7 @@ class TaijiDesktopPet(QMainWindow):
         self.reminder_display_timer.start(15000)
         
         log_time = time.strftime("%Y-%m-%d %H:%M:%S")
-        log_entry = f"[{log_time}] 提醒: {content}"
+        log_entry = f"[{log_time}] Reminder: {content}"
         self.reminder_logs.append(log_entry)
         self.update_reminder_logs_display()
         
@@ -2002,17 +2002,17 @@ class TaijiDesktopPet(QMainWindow):
     
     def export_reminder_logs(self):
         if not self.reminder_logs:
-            self.tray_icon.showMessage("提示", "没有可导出的记录", QSystemTrayIcon.Warning, 10000)
+            self.tray_icon.showMessage("Tip", "No records to export", QSystemTrayIcon.Warning, 10000)
             return
         
         date_str = time.strftime("%Y%m%d")
-        default_filename = f"定时提醒记录-{time.strftime('%Y%m%d-%H%M%S')}.xlsx"
+        default_filename = f"timed-reminders-records-{time.strftime('%Y%m%d-%H%M%S')}.xlsx"
         
         file_path, _ = QFileDialog.getSaveFileName(
             self,
-            "导出提醒记录",
+            "Export Reminder Records",
             os.path.join(self.data_dir, default_filename),
-            "Excel文件 (*.xlsx);;所有文件 (*.*)"
+            "Excel files (*.xlsx);;All files (*.*)"
         )
         
         if file_path:
@@ -2082,12 +2082,12 @@ class TaijiDesktopPet(QMainWindow):
                 ws.row_dimensions[1].height = 25
                 
                 wb.save(file_path)
-                self.tray_icon.showMessage("导出成功", f"已导出 {len(self.reminder_logs)} 条记录", QSystemTrayIcon.Information, 10000)
+                self.tray_icon.showMessage("Export Success", f"Exported {len(self.reminder_logs)} records", QSystemTrayIcon.Information, 10000)
                 
                 reply = QMessageBox.question(
                     self,
-                    "导出成功",
-                    f"文件已保存到:\n{file_path}\n\n是否立即打开文件?",
+                    "Export Success",
+                    f"File saved to:\n{file_path}\n\nDo you want to open the file now?",
                     QMessageBox.Yes | QMessageBox.No,
                     QMessageBox.No
                 )
@@ -2095,8 +2095,8 @@ class TaijiDesktopPet(QMainWindow):
                 if reply == QMessageBox.Yes:
                     self.open_file_in_editor(file_path)
             except Exception as e:
-                print(f"导出记录失败: {e}")
-                self.tray_icon.showMessage("导出失败", f"无法导出记录: {e}", QSystemTrayIcon.Warning, 10000)
+                print(f"Failed to export records: {e}")
+            self.tray_icon.showMessage("Export Failed", f"Cannot export records: {e}", QSystemTrayIcon.Warning, 10000)
     
     def reset_to_default_settings(self):
         reply = QMessageBox.question(
@@ -2175,7 +2175,7 @@ class TaijiDesktopPet(QMainWindow):
             self.size_value_label.setText(f"{cm_value:.1f}cm")
             self.rotation_value_label.setText(f"{self.animation_params['rotation_speed']:.0f}圈/秒")
             self.rotation_slider.setValue(int(self.animation_params['rotation_speed'] * 100))
-            self.effect_type_combo.setCurrentText("金色光环")
+            self.effect_type_combo.setCurrentText("Golden Aura")
             
             if hasattr(self, 'effects_checkbox'):
                 self.effects_checkbox.setChecked(True)
@@ -2244,7 +2244,7 @@ class TaijiDesktopPet(QMainWindow):
                 self.ai_companion_checkbox.setChecked(True)
             
             if hasattr(self, 'ai_play_mode_combo'):
-                self.ai_play_mode_combo.setCurrentText("顺序播放")
+                self.ai_play_mode_combo.setCurrentText("Sequential Play")
             
             if hasattr(self, 'ai_interval_spinbox'):
                 self.ai_interval_spinbox.setValue(5000)
@@ -2411,7 +2411,7 @@ class TaijiDesktopPet(QMainWindow):
                             self.current_fps = self.performance_params['energy_save_fps']
                         else:
                             self.current_fps = self.performance_params['base_fps']
-                        self.performance_combo.setCurrentText("节能模式" if mode == 'energy_save' else "正常模式")
+                        self.performance_combo.setCurrentText("Energy Save Mode" if mode == 'energy_save' else "Normal Mode")
                     
                     if 'base_fps' in saved_settings:
                         self.performance_params['base_fps'] = saved_settings['base_fps']
@@ -2488,7 +2488,7 @@ class TaijiDesktopPet(QMainWindow):
                     if 'ai_play_mode' in ai_params:
                         self.ai_play_mode = ai_params['ai_play_mode']
                         if hasattr(self, 'ai_play_mode_combo'):
-                            self.ai_play_mode_combo.setCurrentText("随机播放" if self.ai_play_mode == 'random' else "顺序播放")
+                            self.ai_play_mode_combo.setCurrentText("Random Play" if self.ai_play_mode == 'random' else "Sequential Play")
                     if 'ai_companion_interval' in ai_params:
                         self.ai_companion_interval = ai_params['ai_companion_interval']
                         if hasattr(self, 'ai_interval_spinbox'):
@@ -2613,7 +2613,7 @@ class TaijiDesktopPet(QMainWindow):
         
         screen = QApplication.desktop().screenGeometry()
         window_size = self.taiji_size + self.reminder_radius * 2 + 100
-        offset_cm = 50  # 减小偏移量，使太极图更靠近右下角
+        offset_cm = 50  # Reduce offset to make Tai Chi diagram closer to the bottom right
         self.setGeometry(screen.width() - window_size - offset_cm, 
                         screen.height() - window_size - offset_cm, 
                         window_size, window_size)
@@ -2665,7 +2665,7 @@ class TaijiDesktopPet(QMainWindow):
         
         self.settings_window = QWidget()
         self.settings_window.setWindowFlags(Qt.Window | Qt.WindowStaysOnTopHint)
-        self.settings_window.setWindowTitle("太极-桌面灵宠V0.5-基础版")
+        self.settings_window.setWindowTitle("Tai Chi Desktop Assistant")
         
         if getattr(sys, 'frozen', False):
             application_path = os.path.dirname(sys.executable)
@@ -2813,11 +2813,11 @@ class TaijiDesktopPet(QMainWindow):
         ai_companion_tab = QWidget()
         layout = QVBoxLayout()
         
-        group_ai = QGroupBox("AI陪伴")
+        group_ai = QGroupBox("AI Companion")
         ai_layout = QVBoxLayout()
         
         enable_layout = QHBoxLayout()
-        self.ai_enabled_checkbox = QCheckBox("启用AI陪伴")
+        self.ai_enabled_checkbox = QCheckBox("Enable AI Companion")
         self.ai_enabled_checkbox.setStyleSheet("font-size: 13px;")
         self.ai_enabled_checkbox.setChecked(self.ai_companion_enabled)
         self.ai_enabled_checkbox.stateChanged.connect(self.toggle_ai_companion)
@@ -2844,9 +2844,9 @@ class TaijiDesktopPet(QMainWindow):
         play_mode_layout.addWidget(play_mode_label)
         
         self.play_mode_combo = QComboBox()
-        self.play_mode_combo.addItem("随机播放")
-        self.play_mode_combo.addItem("顺序播放")
-        self.play_mode_combo.setCurrentText("顺序播放")
+        self.play_mode_combo.addItem("Random Play")
+        self.play_mode_combo.addItem("Sequential Play")
+        self.play_mode_combo.setCurrentText("Sequential Play")
         self.play_mode_combo.currentTextChanged.connect(self.change_ai_play_mode)
         self.play_mode_combo.setStyleSheet("font-size: 13px;")
         play_mode_layout.addWidget(self.play_mode_combo)
@@ -2881,7 +2881,7 @@ class TaijiDesktopPet(QMainWindow):
         message_layout = QVBoxLayout()
         
         self.ai_message_label = QTextEdit()
-        self.ai_message_label.setPlainText("点击下方按钮获取AI陪伴消息")
+        self.ai_message_label.setPlainText("Click the button below to get AI companion message")
         self.ai_message_label.setAlignment(Qt.AlignCenter)
         self.ai_message_label.setReadOnly(True)
         self.ai_message_label.setMaximumHeight(84)
@@ -2901,7 +2901,7 @@ class TaijiDesktopPet(QMainWindow):
         
         button_layout = QHBoxLayout()
         
-        ai_refresh_btn = QPushButton("刷新消息")
+        ai_refresh_btn = QPushButton("Refresh Message")
         ai_refresh_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -2918,7 +2918,7 @@ class TaijiDesktopPet(QMainWindow):
         ai_refresh_btn.clicked.connect(self.refresh_ai_message)
         button_layout.addWidget(ai_refresh_btn)
         
-        ai_pause_btn = QPushButton("暂停消息")
+        ai_pause_btn = QPushButton("Pause Message")
         ai_pause_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF9800;
@@ -2935,7 +2935,7 @@ class TaijiDesktopPet(QMainWindow):
         ai_pause_btn.clicked.connect(self.pause_ai_message_timer)
         button_layout.addWidget(ai_pause_btn)
         
-        ai_copy_btn = QPushButton("复制消息")
+        ai_copy_btn = QPushButton("Copy Message")
         ai_copy_btn.setStyleSheet("""
             QPushButton {
                 background-color: #2196F3;
@@ -2952,7 +2952,7 @@ class TaijiDesktopPet(QMainWindow):
         ai_copy_btn.clicked.connect(self.copy_ai_message)
         button_layout.addWidget(ai_copy_btn)
         
-        ai_popup_btn = QPushButton("窗口置顶")
+        ai_popup_btn = QPushButton("Popup Window")
         ai_popup_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9C27B0;
@@ -3002,7 +3002,7 @@ class TaijiDesktopPet(QMainWindow):
         xiaohua_layout = QVBoxLayout()
         
         self.xiaohua_message_label = QTextEdit()
-        self.xiaohua_message_label.setPlainText("点击下方按钮获取笑话消息")
+        self.xiaohua_message_label.setPlainText("Click the button below to get joke message")
         self.xiaohua_message_label.setAlignment(Qt.AlignCenter)
         self.xiaohua_message_label.setReadOnly(True)
         self.xiaohua_message_label.setMaximumHeight(84)
@@ -3022,7 +3022,7 @@ class TaijiDesktopPet(QMainWindow):
         
         xiaohua_button_layout = QHBoxLayout()
         
-        xiaohua_refresh_btn = QPushButton("刷新消息")
+        xiaohua_refresh_btn = QPushButton("Refresh Message")
         xiaohua_refresh_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -3039,7 +3039,7 @@ class TaijiDesktopPet(QMainWindow):
         xiaohua_refresh_btn.clicked.connect(self.refresh_xiaohua_message)
         xiaohua_button_layout.addWidget(xiaohua_refresh_btn)
         
-        xiaohua_pause_btn = QPushButton("暂停消息")
+        xiaohua_pause_btn = QPushButton("Pause Message")
         xiaohua_pause_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF9800;
@@ -3056,7 +3056,7 @@ class TaijiDesktopPet(QMainWindow):
         xiaohua_pause_btn.clicked.connect(self.pause_xiaohua_message_timer)
         xiaohua_button_layout.addWidget(xiaohua_pause_btn)
         
-        xiaohua_copy_btn = QPushButton("复制消息")
+        xiaohua_copy_btn = QPushButton("Copy Message")
         xiaohua_copy_btn.setStyleSheet("""
             QPushButton {
                 background-color: #2196F3;
@@ -3073,7 +3073,7 @@ class TaijiDesktopPet(QMainWindow):
         xiaohua_copy_btn.clicked.connect(self.copy_xiaohua_message)
         xiaohua_button_layout.addWidget(xiaohua_copy_btn)
         
-        xiaohua_popup_btn = QPushButton("窗口置顶")
+        xiaohua_popup_btn = QPushButton("Popup Window")
         xiaohua_popup_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9C27B0;
@@ -3123,7 +3123,7 @@ class TaijiDesktopPet(QMainWindow):
         xuexi_layout = QVBoxLayout()
         
         self.xuexi_message_label = QTextEdit()
-        self.xuexi_message_label.setPlainText("点击下方按钮获取学习复习消息")
+        self.xuexi_message_label.setPlainText("Click the button below to get study review message")
         self.xuexi_message_label.setAlignment(Qt.AlignCenter)
         self.xuexi_message_label.setReadOnly(True)
         self.xuexi_message_label.setMaximumHeight(84)
@@ -3143,7 +3143,7 @@ class TaijiDesktopPet(QMainWindow):
         
         xuexi_button_layout = QHBoxLayout()
         
-        xuexi_refresh_btn = QPushButton("刷新消息")
+        xuexi_refresh_btn = QPushButton("Refresh Message")
         xuexi_refresh_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -3160,7 +3160,7 @@ class TaijiDesktopPet(QMainWindow):
         xuexi_refresh_btn.clicked.connect(self.refresh_xuexi_message)
         xuexi_button_layout.addWidget(xuexi_refresh_btn)
         
-        xuexi_pause_btn = QPushButton("暂停消息")
+        xuexi_pause_btn = QPushButton("Pause Message")
         xuexi_pause_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF9800;
@@ -3177,7 +3177,7 @@ class TaijiDesktopPet(QMainWindow):
         xuexi_pause_btn.clicked.connect(self.pause_xuexi_message_timer)
         xuexi_button_layout.addWidget(xuexi_pause_btn)
         
-        xuexi_copy_btn = QPushButton("复制消息")
+        xuexi_copy_btn = QPushButton("Copy Message")
         xuexi_copy_btn.setStyleSheet("""
             QPushButton {
                 background-color: #2196F3;
@@ -3194,7 +3194,7 @@ class TaijiDesktopPet(QMainWindow):
         xuexi_copy_btn.clicked.connect(self.copy_xuexi_message)
         xuexi_button_layout.addWidget(xuexi_copy_btn)
         
-        xuexi_popup_btn = QPushButton("窗口置顶")
+        xuexi_popup_btn = QPushButton("Popup Window")
         xuexi_popup_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9C27B0;
@@ -3463,7 +3463,7 @@ class TaijiDesktopPet(QMainWindow):
         self.ai_companion_interval = ai_config.get('interval', 5000)
         self.ai_play_mode = ai_config.get('play_mode', 'sequential')
         if hasattr(self, 'play_mode_combo'):
-            self.play_mode_combo.setCurrentText("随机播放" if self.ai_play_mode == 'random' else "顺序播放")
+            self.play_mode_combo.setCurrentText("Random Play" if self.ai_play_mode == 'random' else "Sequential Play")
         
         if hasattr(self, 'ai_enabled_checkbox'):
             self.ai_enabled_checkbox.setChecked(self.ai_companion_enabled)
@@ -3495,7 +3495,7 @@ class TaijiDesktopPet(QMainWindow):
         notes_tab = QWidget()
         layout = QVBoxLayout()
         
-        group_notes = QGroupBox("随手记录")
+        group_notes = QGroupBox("Quick Notes")
         notes_layout = QVBoxLayout()
         
         self.notes_scroll = QScrollArea()
@@ -3512,7 +3512,7 @@ class TaijiDesktopPet(QMainWindow):
         
         buttons_layout = QHBoxLayout()
         
-        add_btn = QPushButton("添加记录")
+        add_btn = QPushButton("Add Record")
         add_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -3533,7 +3533,7 @@ class TaijiDesktopPet(QMainWindow):
         add_btn.clicked.connect(self.add_note)
         buttons_layout.addWidget(add_btn)
         
-        import_btn = QPushButton("导入记录")
+        import_btn = QPushButton("Import Records")
         import_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -3554,7 +3554,7 @@ class TaijiDesktopPet(QMainWindow):
         import_btn.clicked.connect(self.import_notes)
         buttons_layout.addWidget(import_btn)
         
-        export_btn = QPushButton("导出记录")
+        export_btn = QPushButton("Export Records")
         export_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF9800;
@@ -3575,7 +3575,7 @@ class TaijiDesktopPet(QMainWindow):
         export_btn.clicked.connect(self.export_notes)
         buttons_layout.addWidget(export_btn)
         
-        popup_btn = QPushButton("弹窗记录")
+        popup_btn = QPushButton("Popup Record")
         popup_btn.setStyleSheet("""
             QPushButton {
                 background-color: #2196F3;
@@ -3603,10 +3603,10 @@ class TaijiDesktopPet(QMainWindow):
         self.filter_notes_by_date(0)
         
         # 将记录统计放到最底部
-        stats_group = QGroupBox("记录统计")
+        stats_group = QGroupBox("Record Statistics")
         stats_layout = QHBoxLayout()
         
-        self.stats_all_btn = QPushButton("全部")
+        self.stats_all_btn = QPushButton("All")
         self.stats_all_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -3624,7 +3624,7 @@ class TaijiDesktopPet(QMainWindow):
         self.stats_all_btn.clicked.connect(lambda: self.filter_notes_by_date(3))
         stats_layout.addWidget(self.stats_all_btn)
         
-        self.stats_day_before_yesterday_btn = QPushButton("前天")
+        self.stats_day_before_yesterday_btn = QPushButton("Day Before Yesterday")
         self.stats_day_before_yesterday_btn.setStyleSheet("""
             QPushButton {
                 background-color: #2196F3;
@@ -3642,7 +3642,7 @@ class TaijiDesktopPet(QMainWindow):
         self.stats_day_before_yesterday_btn.clicked.connect(lambda: self.filter_notes_by_date(2))
         stats_layout.addWidget(self.stats_day_before_yesterday_btn)
         
-        self.stats_yesterday_btn = QPushButton("昨天")
+        self.stats_yesterday_btn = QPushButton("Yesterday")
         self.stats_yesterday_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF9800;
@@ -3660,7 +3660,7 @@ class TaijiDesktopPet(QMainWindow):
         self.stats_yesterday_btn.clicked.connect(lambda: self.filter_notes_by_date(1))
         stats_layout.addWidget(self.stats_yesterday_btn)
         
-        self.stats_today_btn = QPushButton("今天")
+        self.stats_today_btn = QPushButton("Today")
         self.stats_today_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9C27B0;
@@ -3703,7 +3703,7 @@ class TaijiDesktopPet(QMainWindow):
         layout.addWidget(stats_group)
         
         # 添加记录搜索功能
-        search_group = QGroupBox("记录搜索")
+        search_group = QGroupBox("Record Search")
         search_layout = QVBoxLayout()
         
         # 关键词输入区域
@@ -3731,7 +3731,7 @@ class TaijiDesktopPet(QMainWindow):
         search_layout.addWidget(self.search_result_label)
         
         # 搜索按钮
-        search_btn = QPushButton("搜索")
+        search_btn = QPushButton("Search")
         search_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -3749,7 +3749,7 @@ class TaijiDesktopPet(QMainWindow):
         search_btn.clicked.connect(self.search_notes)
         
         # 复位按钮
-        reset_btn = QPushButton("复位")
+        reset_btn = QPushButton("Reset")
         reset_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9E9E9E;
@@ -3767,7 +3767,7 @@ class TaijiDesktopPet(QMainWindow):
         reset_btn.clicked.connect(self.reset_search)
         
         # 结果导出按钮
-        export_result_btn = QPushButton("结果导出")
+        export_result_btn = QPushButton("Export Results")
         export_result_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF9800;
@@ -3904,7 +3904,7 @@ class TaijiDesktopPet(QMainWindow):
         
 
         
-        self.autostart_checkbox = QCheckBox("开发日志：2026马年龙自研学习搭子，专注自我，提高效率，终身学习")
+        self.autostart_checkbox = QCheckBox("开机自启动")
         self.autostart_checkbox.setChecked(self.autostart_enabled)
         self.autostart_checkbox.stateChanged.connect(self.toggle_autostart)
         self.autostart_checkbox.setStyleSheet("color: #333; font-size: 13px;")
@@ -4010,7 +4010,7 @@ class TaijiDesktopPet(QMainWindow):
         self.effect_type_combo = QComboBox()
         for effect_name in self.EFFECT_TYPES.keys():
             self.effect_type_combo.addItem(effect_name)
-        self.effect_type_combo.setCurrentText("金色光环")
+        self.effect_type_combo.setCurrentText("Golden Aura")
         self.effect_type_combo.currentTextChanged.connect(self.change_effect_type)
         self.effect_type_combo.setStyleSheet("color: #333; font-size: 13px; min-width: 105px;")
         effect_type_layout.addWidget(self.effect_type_combo)
@@ -4019,10 +4019,10 @@ class TaijiDesktopPet(QMainWindow):
         group_effects.setLayout(effects_layout)
         layout.addWidget(group_effects)
         
-        group_display_startup = QGroupBox("太极显示及启动设置")
+        group_display_startup = QGroupBox("Tai Chi Display and Startup Settings")
         display_startup_layout = QVBoxLayout()
         
-        self.topmost_checkbox = QCheckBox("太极窗口置顶")
+        self.topmost_checkbox = QCheckBox("Keep Tai Chi Window on Top")
         self.topmost_checkbox.setChecked(True)
         self.topmost_checkbox.setStyleSheet("color: #333; font-size: 13px; font-weight: bold;")
         self.topmost_checkbox.stateChanged.connect(self.toggle_topmost)
@@ -4065,7 +4065,7 @@ class TaijiDesktopPet(QMainWindow):
         info_layout = QVBoxLayout()
         
         runtime_cpu_layout = QHBoxLayout()
-        self.runtime_label = QLabel("太极运行时间: 计算中...")
+        self.runtime_label = QLabel("Tai Chi Runtime: Calculating...")
         self.runtime_label.setStyleSheet("color: #333; font-size: 13px;")
         runtime_cpu_layout.addWidget(self.runtime_label)
         
@@ -4126,7 +4126,7 @@ class TaijiDesktopPet(QMainWindow):
         group_info.setLayout(info_layout)
         layout.addWidget(group_info)
         
-        reset_btn = QPushButton("恢复默认设置")
+        reset_btn = QPushButton("Restore Default Settings")
         reset_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF9800;
@@ -4149,7 +4149,7 @@ class TaijiDesktopPet(QMainWindow):
         
         backup_restore_layout = QHBoxLayout()
         
-        backup_btn = QPushButton("备份设置")
+        backup_btn = QPushButton("Backup Settings")
         backup_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -4170,7 +4170,7 @@ class TaijiDesktopPet(QMainWindow):
         backup_btn.clicked.connect(self.backup_settings)
         backup_restore_layout.addWidget(backup_btn)
         
-        restore_btn = QPushButton("还原设置")
+        restore_btn = QPushButton("Restore Settings")
         restore_btn.setStyleSheet("""
             QPushButton {
                 background-color: #2196F3;
@@ -4195,7 +4195,7 @@ class TaijiDesktopPet(QMainWindow):
         
         layout.addStretch()
         settings_tab.setLayout(layout)
-        self.tab_widget.addTab(settings_tab, "太极设置")
+        self.tab_widget.addTab(settings_tab, "Tai Chi Settings")
         
     def create_functions_tab(self):
         functions_tab = QWidget()
@@ -4579,7 +4579,7 @@ class TaijiDesktopPet(QMainWindow):
         
         recycle_settings_layout = QHBoxLayout()
         
-        clean_recycle_btn = QPushButton("立即清理回收站")
+        clean_recycle_btn = QPushButton("Clean Recycle Bin Now")
         clean_recycle_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF5722;
@@ -4698,7 +4698,7 @@ class TaijiDesktopPet(QMainWindow):
         
         buttons_layout = QHBoxLayout()
         
-        add_btn = QPushButton("添加提醒")
+        add_btn = QPushButton("Add Reminder")
         add_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -4719,7 +4719,7 @@ class TaijiDesktopPet(QMainWindow):
         add_btn.clicked.connect(self.add_reminder)
         buttons_layout.addWidget(add_btn)
         
-        export_btn = QPushButton("导出记录")
+        export_btn = QPushButton("Export Records")
         export_btn.setStyleSheet("""
             QPushButton {
                 background-color: #2196F3;
@@ -4740,7 +4740,7 @@ class TaijiDesktopPet(QMainWindow):
         export_btn.clicked.connect(self.export_reminder_logs)
         buttons_layout.addWidget(export_btn)
         
-        popup_btn = QPushButton("弹窗显示")
+        popup_btn = QPushButton("Popup Display")
         popup_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF9800;
@@ -4854,7 +4854,7 @@ class TaijiDesktopPet(QMainWindow):
         controls_layout = QHBoxLayout()
         controls_layout.setSpacing(8)
         
-        self.pomodoro_start_btn = QPushButton("开始")
+        self.pomodoro_start_btn = QPushButton("Start")
         self.pomodoro_start_btn.setFixedSize(56, 25)
         self.pomodoro_start_btn.setStyleSheet("""
             QPushButton {
@@ -4875,7 +4875,7 @@ class TaijiDesktopPet(QMainWindow):
         self.pomodoro_start_btn.clicked.connect(self.start_pomodoro)
         controls_layout.addWidget(self.pomodoro_start_btn)
         
-        self.pomodoro_pause_btn = QPushButton("暂停")
+        self.pomodoro_pause_btn = QPushButton("Pause")
         self.pomodoro_pause_btn.setFixedSize(56, 25)
         self.pomodoro_pause_btn.setStyleSheet("""
             QPushButton {
@@ -4897,7 +4897,7 @@ class TaijiDesktopPet(QMainWindow):
         self.pomodoro_pause_btn.setEnabled(False)
         controls_layout.addWidget(self.pomodoro_pause_btn)
         
-        self.pomodoro_reset_btn = QPushButton("重置")
+        self.pomodoro_reset_btn = QPushButton("Reset")
         self.pomodoro_reset_btn.setFixedSize(56, 25)
         self.pomodoro_reset_btn.setStyleSheet("""
             QPushButton {
@@ -5054,7 +5054,7 @@ class TaijiDesktopPet(QMainWindow):
         enabled_checkbox.stateChanged.connect(lambda state, idx=index: self.toggle_reminder_enabled(idx, state))
         layout.addWidget(enabled_checkbox)
         
-        delete_btn = QPushButton("删除")
+        delete_btn = QPushButton("Delete")
         delete_btn.setStyleSheet("""
             QPushButton {
                 background-color: #f44336;
@@ -5145,7 +5145,7 @@ class TaijiDesktopPet(QMainWindow):
             header_layout.addWidget(time_label)
             header_layout.addStretch()
             
-            view_btn = QPushButton("查看")
+            view_btn = QPushButton("View")
             view_btn.setStyleSheet("""
                 QPushButton {
                     background-color: #2196F3;
@@ -5162,7 +5162,7 @@ class TaijiDesktopPet(QMainWindow):
             view_btn.clicked.connect(lambda checked, idx=i: self.view_note(idx))
             header_layout.addWidget(view_btn)
             
-            delete_btn = QPushButton("删除")
+            delete_btn = QPushButton("Delete")
             delete_btn.setStyleSheet("""
                 QPushButton {
                     background-color: #f44336;
@@ -5311,7 +5311,7 @@ class TaijiDesktopPet(QMainWindow):
             self.settings_window,
             "导出搜索结果",
             os.path.join(self.data_dir, default_filename),
-            "Excel文件 (*.xlsx);;所有文件 (*.*)"
+            "Excel files (*.xlsx);;All files (*.*)"
         )
         
         if file_path:
@@ -5495,7 +5495,7 @@ class TaijiDesktopPet(QMainWindow):
             self.settings_window,
             "导出随手记录",
             os.path.join(self.data_dir, default_filename),
-            "Excel文件 (*.xlsx);;所有文件 (*.*)"
+            "Excel files (*.xlsx);;All files (*.*)"
         )
         
         if file_path:
@@ -5602,7 +5602,7 @@ class TaijiDesktopPet(QMainWindow):
                 self.settings_window,
                 "保存为Excel",
                 os.path.join(self.data_dir, default_filename),
-                "Excel文件 (*.xlsx);;所有文件 (*.*)"
+                "Excel files (*.xlsx);;All files (*.*)"
             )
             
             if file_path:
@@ -5672,7 +5672,7 @@ class TaijiDesktopPet(QMainWindow):
             self.settings_window,
             "导入随手记录",
             self.data_dir,
-            "Excel文件 (*.xlsx);;所有文件 (*.*)"
+            "Excel files (*.xlsx);;All files (*.*)"
         )
         
         if file_path:
@@ -5731,7 +5731,7 @@ class TaijiDesktopPet(QMainWindow):
             self.settings_window,
             "导出健康记录",
             os.path.join(self.data_dir, default_filename),
-            "Excel文件 (*.xlsx);;所有文件 (*.*)"
+            "Excel files (*.xlsx);;All files (*.*)"
         )
         
         if file_path:
@@ -6206,7 +6206,7 @@ class TaijiDesktopPet(QMainWindow):
             self.todo_lineedits.append(lineedit)
             
             # 添加删除按钮
-            delete_btn = QPushButton("删除")
+            delete_btn = QPushButton("Delete")
             delete_btn.setFixedSize(60, 28)
             delete_btn.setStyleSheet("""
                 QPushButton {
@@ -6234,7 +6234,7 @@ class TaijiDesktopPet(QMainWindow):
         
         buttons_layout = QHBoxLayout()
         
-        export_btn = QPushButton("导出记录")
+        export_btn = QPushButton("Export Records")
         export_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -6254,7 +6254,7 @@ class TaijiDesktopPet(QMainWindow):
         export_btn.clicked.connect(self.export_todo_to_txt)
         buttons_layout.addWidget(export_btn)
         
-        import_btn = QPushButton("导入记录")
+        import_btn = QPushButton("Import Records")
         import_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF9800;
@@ -6274,7 +6274,7 @@ class TaijiDesktopPet(QMainWindow):
         import_btn.clicked.connect(self.import_todo_from_excel)
         buttons_layout.addWidget(import_btn)
         
-        popup_btn = QPushButton("弹窗显示")
+        popup_btn = QPushButton("Popup Display")
         popup_btn.setStyleSheet("""
             QPushButton {
                 background-color: #2196F3;
@@ -6334,7 +6334,7 @@ class TaijiDesktopPet(QMainWindow):
         self.countdown_date_edit.setStyleSheet("font-size: 13px; padding: 6px;")
         countdown_input_layout.addWidget(self.countdown_date_edit)
         
-        add_countdown_btn = QPushButton("添加")
+        add_countdown_btn = QPushButton("Add")
         add_countdown_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -6408,7 +6408,7 @@ class TaijiDesktopPet(QMainWindow):
         self.habit_date_edit.setStyleSheet("font-size: 13px; padding: 6px;")
         habit_input_layout.addWidget(self.habit_date_edit)
         
-        add_habit_btn = QPushButton("添加")
+        add_habit_btn = QPushButton("Add")
         add_habit_btn.setStyleSheet("""
             QPushButton {
                 background-color: #4CAF50;
@@ -6442,7 +6442,7 @@ class TaijiDesktopPet(QMainWindow):
         export_health_layout = QHBoxLayout()
         export_health_layout.addStretch()
         
-        export_health_btn = QPushButton("导出健康记录")
+        export_health_btn = QPushButton("Export Health Records")
         export_health_btn.setStyleSheet("""
             QPushButton {
                 background-color: #9C27B0;
@@ -6642,7 +6642,7 @@ class TaijiDesktopPet(QMainWindow):
             self.settings_window,
             "导出待办清单",
             os.path.join(self.data_dir, default_filename),
-            "Excel文件 (*.xlsx);;所有文件 (*.*)"
+            "Excel files (*.xlsx);;All files (*.*)"
         )
         
         if filename:
@@ -6793,7 +6793,7 @@ class TaijiDesktopPet(QMainWindow):
             self.settings_window,
             "导入待办清单",
             self.data_dir,
-            "Excel文件 (*.xlsx);;所有文件 (*.*)"
+            "Excel files (*.xlsx);;All files (*.*)"
         )
         
         if file_path:
@@ -6892,7 +6892,7 @@ class TaijiDesktopPet(QMainWindow):
         ai_companion_action.triggered.connect(lambda: self.show_tab(6))
         tray_menu.addAction(ai_companion_action)
         
-        settings_tab_action = QAction("太极设置", self)
+        settings_tab_action = QAction("Tai Chi Settings", self)
         settings_tab_action.triggered.connect(lambda: self.show_tab(7))
         tray_menu.addAction(settings_tab_action)
         
@@ -7102,7 +7102,7 @@ class TaijiDesktopPet(QMainWindow):
         seconds = int(runtime % 60)
         runtime_str = f"{hours:02d}:{minutes:02d}:{seconds:02d}"
         if runtime_str != self.last_runtime_str:
-            self.runtime_label.setText(f"太极运行时间: {runtime_str}")
+            self.runtime_label.setText(f"Tai Chi Runtime: {runtime_str}")
             self.last_runtime_str = runtime_str
         
         # 只在UI可见时更新系统信息，减少CPU占用
@@ -7671,7 +7671,7 @@ class TaijiDesktopPet(QMainWindow):
         ai_companion_action.triggered.connect(lambda: self.show_tab(6))
         menu.addAction(ai_companion_action)
         
-        settings_tab_action = QAction("太极设置", self)
+        settings_tab_action = QAction("Tai Chi Settings", self)
         settings_tab_action.triggered.connect(lambda: self.show_tab(7))
         menu.addAction(settings_tab_action)
         
@@ -8082,7 +8082,7 @@ class TaijiDesktopPet(QMainWindow):
                     for key in keys_to_remove:
                         del self.image_cache[key]
             
-            # 清理太极图像缓存
+            # Clear Tai Chi image cache
             if hasattr(self, 'pixmap_cache'):
                 cache_size = len(self.pixmap_cache)
                 if cache_size > 100:  # 减少缓存大小，从180改为100
@@ -8352,7 +8352,7 @@ class TaijiDesktopPet(QMainWindow):
             self.tray_icon.showMessage("不支持", f"不支持的文件类型: {file_ext}", QSystemTrayIcon.Warning, 10000)
             return
         
-        target_dir = r"D:\taiji-龙-data"
+        target_dir = r"D:\Taiji-data"
         
         if not os.path.exists(target_dir):
             try:
@@ -8591,7 +8591,7 @@ class TaijiDesktopPet(QMainWindow):
         remaining_label.setStyleSheet("font-size: 13px; font-weight: bold; color: #4CAF50;")
         layout.addWidget(remaining_label)
         
-        delete_btn = QPushButton("删除")
+        delete_btn = QPushButton("Delete")
         delete_btn.setStyleSheet("""
             QPushButton {
                 background-color: #f44336;
@@ -8699,7 +8699,7 @@ class TaijiDesktopPet(QMainWindow):
         start_date_label.setFixedWidth(100)
         layout.addWidget(start_date_label)
         
-        check_in_btn = QPushButton("打卡")
+        check_in_btn = QPushButton("Check In")
         check_in_btn.setStyleSheet("""
             QPushButton {
                 background-color: #2196F3;
@@ -8719,7 +8719,7 @@ class TaijiDesktopPet(QMainWindow):
         check_in_btn.clicked.connect(lambda: self.check_in_habit(habit, widget, check_in_btn))
         layout.addWidget(check_in_btn)
         
-        delete_btn = QPushButton("删除")
+        delete_btn = QPushButton("Delete")
         delete_btn.setStyleSheet("""
             QPushButton {
                 background-color: #f44336;
