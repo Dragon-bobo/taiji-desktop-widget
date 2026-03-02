@@ -1,0 +1,39 @@
+# 忽略Python编译产物
+__pycache__/
+*.pyc
+
+# 忽略构建产物
+build/
+dist/
+*.spec
+*.log
+
+# 忽略数据文件
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# 忽略临时文件
+*.tmp
+*.temp
+
+# 忽略IDE相关文件
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 忽略系统文件
+Thumbs.db
+.DS_Store
+
+# 忽略环境文件
+.env
+venv/
+env/
+
+# 忽略打包后的可执行文件
+*.exe
+*.dll
+*.pyd
